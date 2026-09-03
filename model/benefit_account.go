@@ -20,3 +20,14 @@ type BenefitAccount struct {
 	CreatedAt     time.Time `db:"created_at"`      // 创建时间
 	UpdatedAt     time.Time `db:"updated_at"`      // 更新时间
 }
+
+// BenefitAccountResponse 合作方用户额度账户响应。
+type BenefitAccountResponse struct {
+	AccountID        int64 `json:"account_id"`        // 额度账户ID，未创建账户时为0
+	PartnerID        int64 `json:"partner_id"`        // 合作方ID
+	PartnerUserID    int64 `json:"partner_user_id"`   // 合作方用户ID
+	Balance          int   `json:"balance"`           // 当前余额，单位：分
+	FrozenBalance    int   `json:"frozen_balance"`    // 冻结余额，单位：分
+	AvailableBalance int   `json:"available_balance"` // 可用余额，单位：分
+	Status           int8  `json:"status"`            // 状态：1正常，0禁用
+}

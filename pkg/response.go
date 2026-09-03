@@ -25,3 +25,12 @@ func Error(c *gin.Context, httpCode int, message string) {
 		Data:    nil,
 	})
 }
+
+// ErrorWithData 返回带业务数据的错误响应。
+func ErrorWithData(c *gin.Context, httpCode int, message string, data interface{}) {
+	c.JSON(httpCode, Response{
+		Code:    1,
+		Message: message,
+		Data:    data,
+	})
+}

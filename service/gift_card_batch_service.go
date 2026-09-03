@@ -29,6 +29,11 @@ func CreateGiftCardBatch(ctx context.Context, req *model.CreateGiftCardBatchRequ
 		return nil, errors.New("申请人ID不能为空")
 	}
 
+	expireAt, err := parseExpireAt(req.ExpireAt)
+	if err != nil {
+		return nil, err
+	}
+
 	batchNo, err := generateBatchNo() // 生成批次号
 	if err != nil {
 		return nil, err
@@ -40,6 +45,7 @@ func CreateGiftCardBatch(ctx context.Context, req *model.CreateGiftCardBatchRequ
 		FaceValue:       req.FaceValue,                  // 单张礼品卡面额，单位分
 		TotalCount:      req.TotalCount,                 // 本批次礼品卡数量
 		TotalAmount:     req.FaceValue * req.TotalCount, // 总面额 = 单张面额 * 张数，单位分
+		ExpireAt:        &expireAt,                      // 本批次礼品卡统一过期时间
 		ApprovalStatus:  model.ApprovalStatusPending,    // 运营申请后先进入待审批状态
 		ApplicantUserID: applicantUserID,                // 当前登录的内部账号ID
 		Remark:          req.Remark,
@@ -53,7 +59,26 @@ func CreateGiftCardBatch(ctx context.Context, req *model.CreateGiftCardBatchRequ
 		BatchID:        batch.BatchID,
 		BatchNo:        batch.BatchNo,
 		ApprovalStatus: batch.ApprovalStatus,
+		ExpireAt:       expireAt.Format("2006-01-02 15:04:05"),
 	}, nil
+}
+
+// parseExpireAt 解析前端传来的过期时间。
+func parseExpireAt(value string) (time.Time, error) {
+	value = strings.TrimSpace(value)
+	if value == "" {
+		return time.Time{}, errors.New("过期时间不能为空")
+	}
+
+	expireAt, err := time.ParseInLocation("2006-01-02 15:04:05", value, time.Local)
+	if err != nil {
+		return time.Time{}, errors.New("过期时间格式错误")
+	}
+	if !expireAt.After(time.Now()) {
+		return time.Time{}, errors.New("过期时间必须大于当前时间")
+	}
+
+	return expireAt, nil
 }
 
 // generateBatchNo 生成批次号，便于后台查询和后续导出。
